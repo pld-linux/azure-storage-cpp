@@ -1,0 +1,52 @@
+--- azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/CMakeLists.txt.orig	2026-05-16 18:41:29.406579053 +0200
++++ azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/CMakeLists.txt	2026-05-16 18:41:49.463137064 +0200
+@@ -1,4 +1,4 @@
+-include_directories(${Boost_INCLUDE_DIR} ${OPENSSL_INCLUDE_DIR})
++include_directories(${Boost_INCLUDE_DIRS} ${OPENSSL_INCLUDE_DIR})
+ include_directories(${AZURESTORAGE_INCLUDE_DIRS})
+ 
+ # THE ORDER OF FILES IS VERY /VERY/ IMPORTANT
+--- azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/includes/wascore/util.h.orig	2026-05-16 22:42:25.081599271 +0200
++++ azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/includes/wascore/util.h	2026-05-16 22:42:44.934825051 +0200
+@@ -125,7 +125,7 @@ namespace azure { namespace storage { na
+         WASTORAGE_API static std::shared_ptr<web::http::client::http_client> get_http_client(const web::uri& uri, const web::http::client::http_client_config& config);
+ 
+     private:
+-        static const boost::asio::io_service& s_service;
++        static const boost::asio::io_context& s_service;
+         WASTORAGE_API static std::map<utility::string_t, std::shared_ptr<web::http::client::http_client>> s_http_clients;
+         WASTORAGE_API static std::mutex s_mutex;
+     };
+--- azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/timer_handler.cpp.orig	2026-05-17 07:07:23.424125719 +0200
++++ azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/timer_handler.cpp	2026-05-17 07:12:08.862579366 +0200
+@@ -86,7 +86,7 @@ namespace azure {    namespace storage {
+     pplx::task<void> timer_handler::timeout_after(const std::chrono::milliseconds& time)
+     {
+         m_timer = std::make_shared<boost::asio::basic_waitable_timer<std::chrono::steady_clock>>(crossplat::threadpool::shared_instance().service());
+-        m_timer->expires_from_now(std::chrono::duration_cast<std::chrono::steady_clock::duration>(time));
++        m_timer->expires_after(time);
+         std::weak_ptr<timer_handler> weak_this_pointer = shared_from_this();
+         auto callback = [weak_this_pointer](const boost::system::error_code& ec)
+         {
+--- azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/util.cpp.orig	2026-05-17 07:18:03.287325949 +0200
++++ azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/util.cpp	2026-05-17 07:18:15.963923940 +0200
+@@ -440,7 +440,7 @@ namespace azure { namespace storage {  n
+     }
+ 
+ #ifndef _WIN32
+-    const boost::asio::io_service& http_client_reusable::s_service = crossplat::threadpool::shared_instance().service();
++    const boost::asio::io_context& http_client_reusable::s_service = crossplat::threadpool::shared_instance().service();
+     std::map<utility::string_t, std::shared_ptr<web::http::client::http_client>> http_client_reusable::s_http_clients;
+     std::mutex http_client_reusable::s_mutex;
+ 
+--- azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/cloud_common.cpp.orig	2026-05-17 07:57:46.614414357 +0200
++++ azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/cloud_common.cpp	2026-05-17 07:58:29.447515644 +0200
+@@ -71,7 +71,7 @@ namespace azure { namespace storage {
+         throw std::invalid_argument(protocol::error_invalid_ip_address);
+ #else
+         boost::system::error_code error;
+-        auto addr = boost::asio::ip::address::from_string(address, error);
++        auto addr = boost::asio::ip::make_address(address, error);
+         if (error.value() == 0)
+         {
+             if (addr.is_v4())
