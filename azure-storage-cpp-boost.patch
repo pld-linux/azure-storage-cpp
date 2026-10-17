@@ -30,7 +30,15 @@
          {
 --- azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/util.cpp.orig	2026-05-17 07:18:03.287325949 +0200
 +++ azure-storage-cpp-7.5.0/Microsoft.WindowsAzure.Storage/src/util.cpp	2026-05-17 07:18:15.963923940 +0200
-@@ -440,7 +440,7 @@ namespace azure { namespace storage {  n
+@@ -31,6 +31,7 @@
+ #include "pplx/threadpool.h"
+ #include <chrono>
+ #include <thread>
++#include <boost/asio/deadline_timer.hpp>
+ #endif
+ 
+ namespace azure { namespace storage {  namespace core {
+@@ -440,7 +441,7 @@ namespace azure { namespace storage {  n
      }
  
  #ifndef _WIN32
