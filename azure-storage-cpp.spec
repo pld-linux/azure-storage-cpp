@@ -2,7 +2,7 @@ Summary:	Azure Storage Client Library for C++ (deprecated)
 Summary(pl.UTF-8):	Biblioteka Azure Storage Client dla C++ (przestarzała)
 Name:		azure-storage-cpp
 Version:	7.5.0
-Release:	1
+Release:	2
 License:	Apache v2.0
 Group:		Libraries
 #Source0Download: https://github.com/Azure/azure-storage-cpp/releases
